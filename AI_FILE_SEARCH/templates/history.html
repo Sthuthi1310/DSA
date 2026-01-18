@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search History - AI-Based File Search System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📜 Search History</h1>
+            <p class="subtitle">View all previous search operations</p>
+        </header>
+
+        <nav class="navigation">
+            <a href="/" class="nav-link">New Search</a>
+            <a href="/history" class="nav-link active">History</a>
+        </nav>
+
+        <main class="main-content">
+
+            {% if history %}
+            <!-- ================= HISTORY AVAILABLE ================= -->
+            <div class="history-section">
+
+                <div class="history-header">
+                    <h2>Search Logs</h2>
+                    <p class="history-count">
+                        Total searches: {{ stats.total if stats else history|length }}
+                    </p>
+                </div>
+
+                <div class="table-container">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Algorithm</th>
+                                <th>Root Directory</th>
+                                <th>Target File</th>
+                                <th>File Type</th>
+                                <th>Status</th>
+                                <th>Execution Time (s)</th>
+                                <th>Nodes Visited</th>
+                                <th>Result Path</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in history %}
+                            <tr>
+                                <td>{{ entry.get('timestamp', 'N/A') }}</td>
+                                <td><strong>{{ entry.get('algorithm', 'N/A') }}</strong></td>
+                                <td class="directory-cell">{{ entry.get('root_dir', 'N/A') }}</td>
+                                <td><code>{{ entry.get('target_file', 'N/A') }}</code></td>
+                                <td>{{ entry.get('file_type', 'All') }}</td>
+                                <td>
+                                    {% if entry.get('found') %}
+                                        <span class="status-badge found">Found</span>
+                                    {% else %}
+                                        <span class="status-badge not-found">Not Found</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ entry.get('execution_time', 'N/A') }}</td>
+                                <td>{{ entry.get('nodes_visited', 'N/A') }}</td>
+                                <td class="result-path-cell">
+                                    {% if entry.get('found') and entry.get('path') != 'N/A' %}
+                                        <code class="path-code">{{ entry.get('path', 'N/A') }}</code>
+                                    {% else %}
+                                        <span class="not-found-text">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if stats %}
+                <div class="statistics-section">
+                    <h3>Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h4>Total Searches</h4>
+                            <p class="stat-value">{{ stats.total }}</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Successful Searches</h4>
+                            <p class="stat-value">{{ stats.successful }}</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Failed Searches</h4>
+                            <p class="stat-value">{{ stats.failed }}</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Algorithms Used</h4>
+                            <p class="stat-value">{{ stats.algorithms }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- ACTION BUTTONS (ONLY WHEN HISTORY EXISTS) -->
+                <div class="action-buttons">
+                    <a href="/" class="btn btn-primary">New Search</a>
+
+                    <button onclick="location.reload()" class="btn btn-secondary">
+                        Refresh
+                    </button>
+
+                    <form action="/reset-history" method="POST" style="display:inline;">
+                        <button type="submit"
+                                class="btn btn-danger"
+                                onclick="return confirm('Are you sure you want to clear all search history?');">
+                            Reset History
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            {% else %}
+            <!-- ================= EMPTY STATE ================= -->
+            <div class="empty-state">
+                <div class="empty-icon">📂</div>
+                <h2>No Search History</h2>
+                <p>
+                    You haven't performed any searches yet.
+                    Start searching for files to see history here.
+                </p>
+                <a href="/" class="btn btn-primary">Start Search</a>
+            </div>
+            {% endif %}
+
+        </main>
+
+        <footer>
+            <p>&copy; 2024 AI-Based File Search System | Academic Project</p>
+        </footer>
+    </div>
+</body>
+</html>

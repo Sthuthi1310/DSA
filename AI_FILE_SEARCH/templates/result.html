@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - AI-Based File Search System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 Search Results</h1>
+            <p class="subtitle">AI-Based File Search System</p>
+        </header>
+
+        <nav class="navigation">
+            <a href="/" class="nav-link">New Search</a>
+            <a href="/history" class="nav-link">History</a>
+        </nav>
+
+        <main class="main-content">
+            <div class="search-params">
+                <h2>Search Parameters</h2>
+                <div class="param-grid">
+                    <div class="param-item">
+                        <strong>Root Directory:</strong> <span>{{ root_dir }}</span>
+                    </div>
+                    <div class="param-item">
+                        <strong>Target File:</strong> <span>{{ target_file }}</span>
+                    </div>
+                    <div class="param-item">
+                        <strong>File Type:</strong> <span>{{ file_type }}</span>
+                    </div>
+                    <div class="param-item">
+                        <strong>Algorithms Used:</strong> <span>{{ ', '.join(algorithms) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if algorithms|length > 1 %}
+            <!-- Comparison Table for Multiple Algorithms -->
+            <div class="comparison-section">
+                <h2>Algorithm Comparison</h2>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Status</th>
+                            <th>Execution Time (s)</th>
+                            <th>Nodes Visited</th>
+                            <th>File Path</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for algo_name in algorithms %}
+                        {% set result = results.get(algo_name, {}) %}
+                        <tr>
+                            <td><strong>{{ algo_name }}</strong></td>
+                            <td>
+                                {% if result.get('error') %}
+                                    <span class="status error">Error</span>
+                                {% elif result.get('found') %}
+                                    <span class="status found">Found</span>
+                                {% else %}
+                                    <span class="status not-found">Not Found</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ result.get('execution_time', 'N/A') }}</td>
+                            <td>{{ result.get('nodes_visited', 'N/A') }}</td>
+                            <td class="file-path">
+                                {% if result.get('found') %}
+                                    <code>{{ result.get('path', 'N/A') }}</code>
+                                {% elif result.get('error') %}
+                                    <span class="error-text">{{ result.get('error', 'Unknown error') }}</span>
+                                {% else %}
+                                    <span class="not-found-text">File not found</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <!-- Detailed Results for Each Algorithm -->
+            <div class="results-section">
+                <h2>Detailed Results</h2>
+                {% for algo_name in algorithms %}
+                {% set result = results.get(algo_name, {}) %}
+                <div class="result-card">
+                    <h3>{{ algo_name }} Algorithm Results</h3>
+                    
+                    {% if result.get('error') %}
+                    <div class="error-box">
+                        <strong>Error:</strong> {{ result.get('error', 'Unknown error') }}
+                    </div>
+                    {% else %}
+                    <div class="result-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Status:</span>
+                            <span class="detail-value">
+                                {% if result.get('found') %}
+                                    <span class="status-badge found">✓ File Found</span>
+                                {% else %}
+                                    <span class="status-badge not-found">✗ File Not Found</span>
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        {% if result.get('found') %}
+                        <div class="detail-row">
+                            <span class="detail-label">File Path:</span>
+                            <span class="detail-value"><code>{{ result.get('path', 'N/A') }}</code></span>
+                        </div>
+                        {% endif %}
+
+                        <div class="detail-row">
+                            <span class="detail-label">Execution Time:</span>
+                            <span class="detail-value"><strong>{{ result.get('execution_time', 'N/A') }}</strong> seconds</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Nodes Visited:</span>
+                            <span class="detail-value"><strong>{{ result.get('nodes_visited', 'N/A') }}</strong></span>
+                        </div>
+
+                        {% if result.get('search_path') %}
+                        <div class="detail-row full-width">
+                            <span class="detail-label">Search Path (First 20 nodes):</span>
+                            <div class="search-path">
+                                {% for path in result.get('search_path', [])[:20] %}
+                                <div class="path-item">{{ path }}</div>
+                                {% endfor %}
+                                {% if result.get('search_path', [])|length > 20 %}
+                                <div class="path-item">... and {{ result.get('search_path', [])|length - 20 }} more nodes</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="action-buttons">
+                <a href="/" class="btn btn-primary">New Search</a>
+                <a href="/history" class="btn btn-secondary">View History</a>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 AI-Based File Search System | Academic Project</p>
+        </footer>
+    </div>
+</body>
+</html>
+

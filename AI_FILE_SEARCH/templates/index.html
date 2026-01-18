@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Based File Search System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 AI-Based File Search System</h1>
+            <p class="subtitle">Search files using advanced AI algorithms</p>
+        </header>
+
+        <nav class="navigation">
+            <a href="/" class="nav-link active">Search</a>
+            <a href="/history" class="nav-link">History</a>
+        </nav>
+
+        <main class="main-content">
+            {% if errors %}
+            <div class="error-messages">
+                <h3>Errors:</h3>
+                <ul>
+                    {% for error in errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="search-form-container">
+                <h2>File Search</h2>
+                <form action="/search" method="POST" class="search-form">
+                    <div class="form-group">
+                        <label for="root_dir">Root Directory Path:</label>
+                        <input type="text" id="root_dir" name="root_dir" 
+                               placeholder="C:\Users\YourName\Documents" 
+                               value="{{ root_dir if root_dir else '' }}" 
+                               required>
+                        <small>Enter the absolute path of the root directory to search</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="target_file">Target File Name:</label>
+                        <input type="text" id="target_file" name="target_file" 
+                               placeholder="example.txt" 
+                               value="{{ target_file if target_file else '' }}" 
+                               required>
+                        <small>Enter the exact name of the file you want to find</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="file_type">File Type Filter (Optional):</label>
+                        <input type="text" id="file_type" name="file_type" 
+                               placeholder="txt, pdf, docx, etc." 
+                               value="{{ file_type if file_type else '' }}">
+                        <small>Filter by file extension (e.g., txt, pdf, docx) - leave empty for all types</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Algorithm(s):</label>
+                        <div class="algorithm-selection">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="algorithms" value="BFS" checked>
+                                <span>Breadth First Search (BFS)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="algorithms" value="DFS" checked>
+                                <span>Depth First Search (DFS)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="algorithms" value="Best First">
+                                <span>Best First Search</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="algorithms" value="A*">
+                                <span>A* Search</span>
+                            </label>
+                        </div>
+                        <small>You can select multiple algorithms to compare their performance</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Start Search</button>
+                        <button type="reset" class="btn btn-secondary">Reset Form</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="info-section">
+                <h3>Available Algorithms</h3>
+                <div class="algorithm-info">
+                    <div class="info-card">
+                        <h4>BFS - Breadth First Search</h4>
+                        <p>Explores all nodes at the current depth level before moving to the next level. Good for finding the shortest path.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>DFS - Depth First Search</h4>
+                        <p>Explores as far as possible along each branch before backtracking. Memory efficient for deep searches.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>Best First Search</h4>
+                        <p>Uses a heuristic to prioritize nodes that are likely to lead to the solution. Faster for guided searches.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>A* Search</h4>
+                        <p>Combines actual cost with heuristic estimate. Optimal and complete algorithm for pathfinding.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 AI-Based File Search System | Academic Project</p>
+        </footer>
+    </div>
+</body>
+</html>
+
